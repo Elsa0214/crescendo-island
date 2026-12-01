@@ -17,7 +17,7 @@
 - [x] Mochi follows Lumi from island to island
 - [x] Day and night (N): sky, stars, glowing windows, lighthouse beam
 - [ ] Free walking with WASD
-- [ ] Piano bar: play along on laptop keys
+- [x] Play along on laptop keys (A–K), in each island's instrument
 
 ## Deliverables
 - [x] README, exported n8n workflow (`n8n/postcard.json`)

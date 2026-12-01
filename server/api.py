@@ -39,6 +39,8 @@ async def private_network(request, call_next):
     """Chrome asks before a public page (GitHub Pages) may talk to localhost."""
     response = await call_next(request)
     response.headers["Access-Control-Allow-Private-Network"] = "true"
+    # Always send the newest files (music, cards, code), never an old saved copy.
+    response.headers["Cache-Control"] = "no-cache"
     return response
 
 

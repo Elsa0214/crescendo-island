@@ -20,7 +20,7 @@ export async function load(onProgress) {
   let done = 0;
   await Promise.all(ISLAND_IDS.map(async id => {
     try {
-      const res = await fetch(`music/${id}.wav`);
+      const res = await fetch(`music/${id}.wav`, { cache: 'no-cache' });   // always the newest loop
       buffers[id] = await ctx.decodeAudioData(await res.arrayBuffer());
     } catch (e) {
       console.warn('no music for', id, e);     // the game still works, just quieter
@@ -70,6 +70,52 @@ export function toggleMute() {
   master.gain.setValueAtTime(master.gain.value, now);
   master.gain.linearRampToValueAtTime(muted ? 0 : 1, now + 0.3);
   return muted;
+}
+
+// ---------- Lumi's keytar: play along live ----------
+// Same instruments as the Python renderer, made from a few sine waves
+// ("partials": [frequency ratio, loudness, how fast it fades]).
+const INSTRUMENTS = {
+  rhodes:   [[1, 1, 1.6], [2, 0.35, 3.5], [3, 0.12, 6]],
+  grand:    [[1, 1, 1.1], [2, 0.5, 2.6], [3, 0.25, 3.6], [4, 0.12, 5]],
+  pluck:    [[1, 1, 4.5], [2, 0.6, 8.5], [3, 0.3, 11.5]],
+  marimba:  [[1, 1, 5], [3.9, 0.35, 18], [9.2, 0.15, 30]],
+  musicbox: [[1, 1, 2.6], [3, 0.45, 5.6], [5.4, 0.2, 8.6]],
+  bell:     [[1, 1, 0.9], [2.76, 0.5, 1.8], [5.4, 0.25, 3], [8.9, 0.12, 5]],
+};
+// A pentatonic scale (C D E G A) fits every island's chords, so any key sounds good.
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+const OCTAVE = { hill: 12, beach: 0, lighthouse: -12, pianobar: 0, cafe: 0 };
+const keys = ctx.createGain();
+keys.gain.value = 0.35;
+keys.connect(master);
+
+function pluck(midi, lead, when, vel = 1) {
+  const f = 440 * 2 ** ((midi - 69) / 12);
+  for (const [ratio, amp, decay] of INSTRUMENTS[lead] || INSTRUMENTS.rhodes) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.value = f * ratio;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(amp * vel * 0.5, when + 0.005);
+    g.gain.setTargetAtTime(0, when + 0.005, 1 / decay);
+    osc.connect(g).connect(keys);
+    osc.start(when);
+    osc.stop(when + Math.min(6, 5 / decay + 0.2));
+  }
+}
+
+// Key 0..7 -> one note of the scale, in the island's instrument.
+export function playNote(i, island, lead) {
+  if (!started) return;
+  pluck(72 + (OCTAVE[island] || 0) + PENTA[i % PENTA.length], lead, ctx.currentTime);
+}
+
+// A little rising "hop" melody while Lumi travels.
+export function jingle(island, lead) {
+  if (!started) return;
+  const base = 72 + (OCTAVE[island] || 0);
+  [0, 4, 7, 12, 16].forEach((st, k) => pluck(base + st, lead, ctx.currentTime + k * 0.11, 0.6));
 }
 
 // Volume levels for the tests / debugging.

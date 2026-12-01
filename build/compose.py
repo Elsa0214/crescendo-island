@@ -18,16 +18,21 @@ import sys
 from build import render
 from build.common import CFG, ask, path
 
-# Known lo-fi progressions (one chord per bar, repeated). The LLM picks one.
+# Known progressions (one chord per bar, repeated). Each island has its own
+# (config.yaml), so every island sounds different. All are in C major / A minor.
 PROGRESSIONS = {
-    "classic": ["Fmaj7", "Em7", "Dm7", "Cmaj7"],
-    "dreamy": ["Cmaj7", "Am7", "Dm7", "G7"],
-    "jazzy": ["Dm9", "G7", "Cmaj9", "Am7"],
+    "classic": ["Fmaj7", "Em7", "Dm7", "Cmaj7"],       # lo-fi hip hop staple
+    "dreamy": ["Cmaj7", "Am7", "Dm7", "G7"],           # bossa / city-pop turnaround
+    "jazzy": ["Dm9", "G7", "Cmaj9", "Am7"],            # ii-V-I, the heart of jazz
     "melancholic": ["Am7", "Fmaj7", "Cmaj7", "G6"],
     "warm": ["Fmaj9", "Cmaj7", "Am7", "Em7"],
     "floating": ["Dm7", "Am7", "Em7", "Fmaj7"],
+    "royal_road": ["Fmaj7", "G6", "Em7", "Am7"],       # IV-V-iii-vi: the "royal road" of anime songs
+    "ocean": ["Am9", "Fmaj7", "Dm9", "Esus4"],         # wide, open, a little lonely
 }
-SCALE = {"C", "D", "E", "F", "G", "A", "B"}     # all progressions are in C major / A minor
+# Allowed melody notes per scale; other notes are moved to the nearest allowed one.
+SCALES = {"major": "CDEFGAB", "pentatonic": "CDEGA", "minor_pentatonic": "ACDEG"}
+NEAREST = {"F": "E", "B": "A"}
 AMBIENT = {pid: d.get("ambient") for pid, d in CFG["islands"].items()}   # extra layer per island
 
 # Built-in pieces: the game works before any AI runs, and they are the fallback.
@@ -61,29 +66,46 @@ DEFAULT = {
 
 EXAMPLE = json.dumps(DEFAULT["cafe"])
 
-PROMPT = """You compose short lo-fi piano loops for a cozy game.
-Place: {name}. Mood: {mood}.
+PROMPT = """You compose the melody of a short music loop for a cozy game.
+Island: {name}. Mood: {mood}. Style: {style}.
+The chords are fixed: {chords} (one chord per bar, repeated).
 
 Answer with JSON only, exactly in this form:
 {example}
 
 Rules:
-- "progression": one of {progressions}. Pick the one that fits the mood.
-- "tempo": a number from 60 to 90.
-- "melody": a list of [note, beats]. Notes only from C D E F G A B (no sharps or
-  flats), octaves 4 or 5 (C6 allowed), or "R" for a rest. Beats: 0.5, 1, 1.5, 2, 3 or 4.
-  The beats must add up to exactly 32 (8 bars of 4 beats). Simple, singable,
-  with some rests; end on C, E or A.
-- "title": a short, cozy title (2-5 words)."""
+- "progression": "{progression}" (keep it exactly like this).
+- "tempo": a number from {tlo} to {thi}.
+- "melody": a list of [note, beats]. Notes only from {notes} (no sharps or flats),
+  octaves 4 or 5 (C6 allowed), or "R" for a rest. Beats: 0.5, 1, 1.5, 2, 3 or 4.
+  The beats must add up to exactly 32 (8 bars of 4 beats). Make it fit the style:
+  {hint} Use some rests; end on {end}.
+- "title": a short, evocative title (2-5 words)."""
+
+HINTS = {
+    "cafe": "slow and lazy, long notes, like humming over a coffee.",
+    "pianobar": "jazzy, with short off-beat notes (0.5) and little runs, like a pianist improvising.",
+    "beach": "bouncy and syncopated, many 0.5 and 1.5 notes, like a bossa nova guitar melody.",
+    "hill": "bright and hopeful, rising phrases, like the opening of an anime.",
+    "lighthouse": "very slow and spacious, long notes (2-4 beats) with long rests, like distant bells.",
+}
 
 
-def check(piece):
-    """Raise ValueError if the piece isn't usable; return a cleaned copy."""
+def check(piece, pid=None):
+    """Raise ValueError if the piece isn't usable; return a cleaned copy.
+    With `pid`, the island's progression, tempo range and scale are enforced."""
+    isl = CFG["islands"].get(pid, {}) if pid else {}
+    if isl:
+        piece = dict(piece, progression=isl["progression"])      # the island's own chords
     if piece.get("progression") not in PROGRESSIONS:
         raise ValueError(f"unknown progression {piece.get('progression')!r}")
     tempo = float(piece["tempo"])
-    if not 55 <= tempo <= 100:
+    if isl:
+        lo, hi = isl["tempo"]
+        tempo = min(hi, max(lo, tempo))
+    if not 50 <= tempo <= 120:
         raise ValueError(f"tempo {tempo} out of range")
+    allowed = SCALES[isl.get("scale", "major")] if isl else SCALES["major"]
     melody, total = [], 0.0
     for item in piece["melody"]:
         note, beats = str(item[0]), float(item[1])
@@ -91,9 +113,11 @@ def check(piece):
             if len(note) == 2 and note[1] in "37":
                 # One octave too low/high (LLMs often write A3): move it into range.
                 note = note[0] + ("4" if note[1] == "3" else "6")
-            if note[0].upper() not in SCALE or len(note) != 2 or note[1] not in "456":
+            if note[0].upper() not in SCALES["major"] or len(note) != 2 or note[1] not in "456":
                 raise ValueError(f"note {note!r} not allowed")
             note = note[0].upper() + note[1]
+            if note[0] not in allowed:                            # e.g. F in a pentatonic tune
+                note = NEAREST[note[0]] + note[1]
         if not 0.25 <= beats <= 4:
             raise ValueError(f"note length {beats} not allowed")
         melody.append([note, beats])
@@ -111,14 +135,19 @@ def check(piece):
 
 
 def ask_llm(pid, mood=None):
-    place = CFG["islands"][pid]
-    prompt = PROMPT.format(name=place["name"], mood=mood or place["mood"], example=EXAMPLE,
-                           progressions=", ".join(PROGRESSIONS))
+    isl = CFG["islands"][pid]
+    allowed = SCALES[isl.get("scale", "major")]
+    example = json.dumps(dict(DEFAULT[pid], progression=isl["progression"]))
+    prompt = PROMPT.format(name=isl["name"], mood=mood or isl["mood"], style=isl.get("style", ""),
+                           chords=" - ".join(PROGRESSIONS[isl["progression"]]), example=example,
+                           progression=isl["progression"], tlo=isl["tempo"][0], thi=isl["tempo"][1],
+                           notes=" ".join(allowed), hint=HINTS.get(pid, ""),
+                           end="A" if isl.get("scale") == "minor_pentatonic" else "C, E or A")
     last_error = None
     for attempt in range(2):               # one retry, like the proposal says
         try:
             text = ask(prompt, json_mode=True, temperature=0.9)
-            return check(json.loads(text)), None
+            return check(json.loads(text), pid), None
         except Exception as e:             # broken JSON, wrong notes, no connection...
             last_error = f"attempt {attempt + 1}: {e}"
     return None, last_error
@@ -129,10 +158,11 @@ def compose(pid, mood=None, offline=False):
     piece, err = (None, "offline") if offline else ask_llm(pid, mood)
     msg = "composed by the LLM"
     if piece is None:
-        piece = check(DEFAULT[pid])
+        piece = check(DEFAULT[pid], pid)
         msg = f"built-in piece ({err})"
-    full = dict(piece, chords=PROGRESSIONS[piece["progression"]], source=msg)
-    audio = render.render(full, AMBIENT.get(pid))
+    isl = CFG["islands"][pid]
+    full = dict(piece, chords=PROGRESSIONS[piece["progression"]], style=isl.get("style", ""), source=msg)
+    audio = render.render(full, AMBIENT.get(pid), style=isl.get("sound"))
     os.makedirs(path("web", "music"), exist_ok=True)
     render.write_wav(path("web", "music", f"{pid}.wav"), audio)
     with open(path("web", "music", f"{pid}.json"), "w", encoding="utf-8") as f:
@@ -149,6 +179,7 @@ def write_index():
         info = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
         index[pid] = {"name": isl["name"], "mood": isl["mood"], "title": info.get("title", ""),
                       "tempo": info.get("tempo", 0), "chords": info.get("chords", []),
+                      "style": isl.get("style", ""), "lead": isl.get("sound", {}).get("lead", "rhodes"),
                       "source": info.get("source", "")}
     with open(path("web", "music", "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, indent=2, ensure_ascii=False)

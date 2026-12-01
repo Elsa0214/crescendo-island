@@ -1,27 +1,65 @@
 # Crescendo Island settings (used by the Python parts: composer, cards, server).
-# The game itself (web/) reads web/islands.json, which build/compose.py writes.
+#
+# Every island has its own musical identity, so you really hear the change
+# when Lumi travels: its own chord progression, tempo, instruments, groove and
+# background sound. The LLM writes the melody (and picks the tempo inside the
+# range); the style below is fixed per island.
+#
+# sound:
+#   lead / chords: rhodes | grand | pluck | marimba | musicbox | bell | pad
+#   comp:   how the chords are played: lofi | stabs | bossa | arp | sustain
+#   beat:   lofi | swing | bossa | light | none
+#   bass:   root | walking | bossa | drone
+#   swing:  true = jazzy "long-short" eighth notes
+#   octave: move the melody up (+1) or down (-1)
+#   warmth: 0..0.8, higher = darker, softer sound (low-pass filter)
 
 islands:
   cafe:
     name: "Café"
     mood: "rainy afternoon, warm coffee, slow and cozy"
+    style: "lo-fi hip hop · electric piano · rain"
     ambient: rain
+    progression: classic
+    tempo: [68, 76]
+    scale: major
+    sound: {lead: rhodes, chords: rhodes, comp: lofi, beat: lofi, bass: root, swing: false, octave: 0, warmth: 0.6}
   pianobar:
     name: "Piano Bar"
-    mood: "late night jazz, soft lights, a little melancholic"
+    mood: "late night jazz club, soft lights, a little melancholic"
+    style: "late-night jazz · grand piano · walking bass"
     ambient: vinyl
+    progression: jazzy
+    tempo: [88, 100]
+    scale: major
+    sound: {lead: grand, chords: grand, comp: stabs, beat: swing, bass: walking, swing: true, octave: 0, warmth: 0.45}
   beach:
     name: "Beach"
-    mood: "sunny afternoon by the sea, light and carefree"
+    mood: "sunny afternoon by the sea, light, carefree, bossa nova"
+    style: "bossa nova · plucked guitar & marimba · waves"
     ambient: waves
+    progression: dreamy
+    tempo: [96, 108]
+    scale: major
+    sound: {lead: marimba, chords: pluck, comp: bossa, beat: bossa, bass: bossa, swing: false, octave: 0, warmth: 0.3}
   hill:
     name: "Cherry Blossom Hill"
-    mood: "spring morning, falling petals, gentle and hopeful"
+    mood: "spring morning, falling petals, gentle and hopeful, like an anime opening"
+    style: "music box · Japanese pentatonic · birds"
     ambient: birds
+    progression: royal_road
+    tempo: [80, 88]
+    scale: pentatonic
+    sound: {lead: musicbox, chords: pluck, comp: arp, beat: light, bass: root, swing: false, octave: 1, warmth: 0.25}
   lighthouse:
     name: "Lighthouse"
-    mood: "evening by the lighthouse, wind and waves, calm and thoughtful"
+    mood: "evening by the lighthouse, wind and waves, calm, wide and thoughtful"
+    style: "ambient · soft pads & bells · wind and waves"
     ambient: wind
+    progression: ocean
+    tempo: [58, 64]
+    scale: minor_pentatonic
+    sound: {lead: bell, chords: pad, comp: sustain, beat: none, bass: drone, swing: false, octave: 0, warmth: 0.55}
 
 llm:
   provider: ollama        # "ollama" (local, no key) or "gemini" (GEMINI_API_KEY in .env)

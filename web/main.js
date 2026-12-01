@@ -165,6 +165,7 @@ function travelTo(i) {
   ui.hideCard();
   flyTo(islandView(i), 1900);
   music.setIsland(ISLANDS[i].id);               // the crossfade starts while you travel
+  music.jingle(ISLANDS[i].id, info[ISLANDS[i].id]?.lead);
 }
 function updateHop(now) {
   if (!hop) return;
@@ -234,10 +235,42 @@ function postcard() {
 function overview() { ui.hideCard(); flyTo(OVERVIEW); }
 function mute() { document.getElementById('btn-mute').textContent = music.toggleMute() ? '🔇' : '🔊'; }
 
+// ---------- Lumi's keytar: A S D F G H J K play along ----------
+const KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
+const noteColours = ['#ef7b8f', '#f6b26b', '#ffd56b', '#86cfa7', '#7cc6e0', '#9f86d8', '#ef8fb1', '#5fb894'];
+const floating = [];
+let strum = 0;                                   // makes Lumi's keytar wiggle
+function playKey(i) {
+  const id = ISLANDS[current].id;
+  music.playNote(i, id, info[id]?.lead);
+  strum = 1;
+  // A little note flies up from Lumi
+  const n = new THREE.Group();
+  n.add(mesh(new THREE.SphereGeometry(0.07, 8, 6), noteColours[i]));
+  n.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 4), noteColours[i], 0.06, 0.13, 0));
+  lumi.getWorldPosition(n.position);
+  n.position.y += 0.9;
+  n.userData = { t0: performance.now(), dx: (i - 3.5) * 0.12 };
+  scene.add(n);
+  floating.push(n);
+}
+function updateFloating(now) {
+  for (let k = floating.length - 1; k >= 0; k--) {
+    const n = floating[k], age = (now - n.userData.t0) / 1000;
+    n.position.y += 0.012;
+    n.position.x += n.userData.dx * 0.01;
+    n.rotation.z = Math.sin(age * 6) * 0.3;
+    n.scale.setScalar(Math.max(0, 1 - age / 1.6));
+    if (age > 1.6) { scene.remove(n); floating.splice(k, 1); }
+  }
+}
+
 window.addEventListener('keydown', e => {
   if (ui.chatOpen() || !started) return;
   const n = parseInt(e.key, 10);
-  if (n >= 1 && n <= ISLANDS.length) travelTo(n - 1);
+  const key = KEYS.indexOf(e.key.toLowerCase());
+  if (key >= 0 && !e.repeat && !hop) playKey(key);
+  else if (n >= 1 && n <= ISLANDS.length) travelTo(n - 1);
   else if (e.key === 'Escape') overview();
   else if (e.key === 'p' || e.key === 'P') postcard();
   else if (e.key === 'n' || e.key === 'N') toggleNight();
@@ -290,7 +323,10 @@ function frame(now) {
   stars.rotation.y += dt * 0.004;
   updateNight(dt);
   updateHop(now);
-  if (!hop) lumi.position.y = Math.abs(Math.sin(t * 2.2)) * 0.04;          // happy little bounce
+  if (!hop) lumi.position.y = Math.abs(Math.sin(t * 2.2)) * 0.04 + strum * 0.06;   // happy little bounce
+  if (!hop) lumi.rotation.z = Math.sin(t * 30) * 0.08 * strum;                       // keytar wiggle
+  strum = Math.max(0, strum - dt * 4);
+  updateFloating(now);
   mochi.userData.tail.rotation.y = Math.sin(t * 3) * 0.4;
   mochi.userData.head.rotation.z = Math.sin(t * 0.7) * 0.12;
 
@@ -319,4 +355,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // For testing in the browser console / automated checks.
-window.crescendo = { travelTo, levels: music.levels, get current() { return current; }, toggleNight, overview };
+window.crescendo = { travelTo, playKey, levels: music.levels, get current() { return current; }, toggleNight, overview };

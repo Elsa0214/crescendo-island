@@ -88,7 +88,7 @@ export function showCard(isl, info) {
   test.onerror = () => { img.innerHTML = `<span class="emoji">${isl.emoji}</span><span class="hint">Add your photo in the Island Builder</span>`; };
   test.src = `cards/${isl.id}.jpg?v=${Date.now()}`;
   card.querySelector('h2').textContent = isl.name;
-  card.querySelector('.track').textContent = info?.title ? `♪ ${info.title}  ·  ${Math.round(info.tempo)} bpm` : '';
+  card.querySelector('.track').textContent = info?.title ? `♪ ${info.title}  ·  ${Math.round(info.tempo)} bpm${info.style ? '  ·  ' + info.style : ''}` : '';
   card.classList.add('show');
   askDJ(isl, info);
 }
