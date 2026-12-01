@@ -8,7 +8,7 @@ its own lo-fi piano track, and the music crossfades as you hop between them.
 AI builds the content:
 
 - **An LLM composes each island's music** as JSON (tempo, chord progression, 8-bar melody), and Python renders it into a lo-fi loop: piano, bass, a soft beat, vinyl crackle, and rain, waves, birds or wind.
-- **Your photos become anime-style island cards** that pop up when Lumi arrives (style transfer on your own computer).
+- **AI-generated pictures become anime-style island cards** that pop up when Lumi arrives (style transfer on your own computer).
 - **DJ Kumo** on the radio introduces each track, and **Mochi** the orange café cat chats with you in a speech bubble.
 - **Postcards from the island:** press **P** and an n8n agent emails you the 3D view with an AI-written caption.
 
@@ -85,15 +85,16 @@ Pages. Online, the game looks for the character server on your laptop
 | 1 Python, personal webpage | Game published on GitHub Pages, project page |
 | 7 Streamlit | Island Builder |
 | 8 Ollama | DJ, Mochi, composer and captions on a local LLM |
-| 9 Neural style transfer | Photos → island cards |
+| 9 Neural style transfer | AI-generated pictures → island cards |
 | 12 LLM APIs | Music as JSON, DJ lines, captions |
 | 13 n8n agents | Postcard webhook → email |
 | 15 AI coding agents | Built with Claude Code, see `notes.md` |
 
 ## Ethics, privacy, copyright
 
-Only use photos you took yourself, without other people's faces. Photos are
-not committed (`photos/` is in `.gitignore`) and are styled on your computer;
-only text goes to an LLM. Lumi, Mochi and DJ Kumo are original, fictional
+The island pictures are AI-generated (no real people, no copyrighted
+places or anime frames) and are styled into cards on this computer; only text
+goes to an LLM. The source pictures stay out of the repo (`photos/` is in
+`.gitignore`); only the finished cards are published. Lumi, Mochi and DJ Kumo are original, fictional
 characters. All music is composed by the AI or written for this project; the
 style models are the open-source fast neural style models (ONNX Model Zoo).

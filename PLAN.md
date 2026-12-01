@@ -1,4 +1,4 @@
-# Crescendo Island – plan
+﻿# Crescendo Island – plan
 
 ## Must
 - [x] 5 floating islands in Three.js, drag to rotate, pill labels (day 1)
@@ -21,7 +21,7 @@
 
 ## Deliverables
 - [x] README, exported n8n workflow (`n8n/postcard.json`)
-- [ ] Elsa's own photos for the 5 island cards
+- [x] 5 AI-generated pictures → island cards
 - [ ] 2–3 minute demo video
 - [ ] Project page on the personal webpage
 - [ ] Short report with Claude Code reflection

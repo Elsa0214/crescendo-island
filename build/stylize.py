@@ -88,14 +88,17 @@ def neural(img, style):
     return cv2.resize(out, (w, h), interpolation=cv2.INTER_CUBIC)
 
 
-def crop_43(img):
-    """Cut the middle of the photo to 4:3, the shape of an island card."""
+def crop_43(img, focus=0.5):
+    """Cut the photo to 4:3, the shape of an island card. `focus` says which part
+    to keep: 0 = left (or top), 0.5 = middle, 1 = right (or bottom)."""
     h, w = img.shape[:2]
     if w / h > 4 / 3:
         nw = int(h * 4 / 3)
-        return img[:, (w - nw) // 2:(w - nw) // 2 + nw]
+        x = int((w - nw) * focus)
+        return img[:, x:x + nw]
     nh = int(w * 3 / 4)
-    return img[(h - nh) // 2:(h - nh) // 2 + nh]
+    y = int((h - nh) * focus)
+    return img[y:y + nh]
 
 
 def grade(img, mood):
@@ -105,9 +108,9 @@ def grade(img, mood):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def stylize(photo, place_id, style="anime", mood="cozy"):
+def stylize(photo, place_id, style="anime", mood="cozy", focus=0.5):
     """Make web/cards/<place_id>.jpg (a 4:3 card). Returns the output path."""
-    img = crop_43(load(photo))
+    img = crop_43(load(photo), focus)
     out = anime(img) if style == "anime" else neural(img, style)
     out = grade(out, mood)
     out = cv2.resize(out, (800, 600), interpolation=cv2.INTER_AREA)

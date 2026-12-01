@@ -21,3 +21,8 @@ Prompt: *"build this for me"* + the proposal "Crescendo Island – Project Propo
 - **`group.add(x)` returns the group, not x.** Claude wrote `g.add(scarf).rotation.x = …` for Lumi's scarf and Mochi's face, which would have rotated or squashed the whole character. It noticed when re-reading before the first test and added a small `put()` helper.
 - In Crescendo Town its first test walked for fixed times and missed the doors; another test got stuck in a wall until a 2-minute timeout. Lesson: tests need exact targets and time limits.
 - Island labels slid under the top bar on some camera angles: found in the Chrome screenshot, fixed by keeping labels below the bar.
+
+## Island cards (2026-12-01)
+
+- I made the 5 island pictures with an AI image generator (café with iced mocha in the rain, piano lounge at night, rowboat at sunset, cherry blossom park, harbour with a lighthouse). This is a change from the first proposal ("your own photos"): AI pictures avoid privacy issues (no real people) and fit the dreamy look better.
+- The Island Builder turns them into anime-style cards (OpenCV cel-shading, ~0.5 s each). Claude noticed the 4:3 crop cut the lighthouse off, so it added a "which part of the picture" slider, and dropped the extra sunset colour on already-orange pictures.

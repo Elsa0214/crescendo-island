@@ -1,7 +1,7 @@
-"""Crescendo Island Builder (Streamlit):  streamlit run builder.py
+﻿"""Crescendo Island Builder (Streamlit):  streamlit run builder.py
 
 For each island: type a mood -> the LLM composes its music, and upload your
-own photo -> an anime-style island card that pops up when Lumi arrives.
+AI-generated picture -> an anime-style island card that pops up when Lumi arrives.
 Reload the game page to hear and see the results.
 """
 
@@ -16,8 +16,8 @@ from build.common import CFG, llm_available, path
 
 st.set_page_config(page_title="Crescendo Island Builder", page_icon="🎹", layout="wide")
 st.title("🎹 Crescendo Island Builder")
-st.caption("Pick a mood and upload a photo for each island. Use only photos you took yourself, "
-           "without other people's faces. Photos are styled on this computer; only text goes to the LLM.")
+st.caption("Pick a mood and upload an AI-generated picture for each island (no real people). "
+           "Pictures are styled on this computer; only text goes to the LLM.")
 
 provider = CFG["llm"]["provider"]
 model = CFG["llm"]["ollama_model"] if provider == "ollama" else CFG["llm"]["gemini_model"]
@@ -78,7 +78,7 @@ for tab, (pid, isl) in zip(tabs, CFG["islands"].items()):
         # ---------- island card ----------
         with right:
             st.subheader("🖼️ Island card")
-            up = st.file_uploader("Your photo of a place like this", type=["jpg", "jpeg", "png"], key=f"up_{pid}")
+            up = st.file_uploader("AI-generated picture of this island", type=["jpg", "jpeg", "png"], key=f"up_{pid}")
             if up is not None:
                 for old in glob.glob(path("photos", f"{pid}.*")):
                     os.remove(old)
@@ -89,15 +89,16 @@ for tab, (pid, isl) in zip(tabs, CFG["islands"].items()):
             style = c1.selectbox("Style", stylize.STYLES, key=f"style_{pid}",
                                  help="anime = cel-shading filter; the others are neural style transfer")
             grade = c2.selectbox("Colour mood", list(stylize.MOODS), key=f"grade_{pid}")
+            focus = st.slider("Which part of the photo (left ← middle → right)", 0.0, 1.0, 0.5, 0.05, key=f"focus_{pid}")
             if st.button("✨ Make island card", key=f"card_{pid}", disabled=photo is None):
                 with st.spinner("Styling on your computer..."):
-                    stylize.stylize(photo, pid, style, grade)
+                    stylize.stylize(photo, pid, style, grade, focus)
             card = path("web", "cards", f"{pid}.jpg")
             p1, p2 = st.columns(2)
             if photo:
-                p1.image(photo, caption="Your photo", use_container_width=True)
+                p1.image(photo, caption="AI-generated picture", use_container_width=True)
             else:
-                p1.info("No photo yet: the game shows a pastel placeholder card.")
+                p1.info("No picture yet: the game shows a pastel placeholder card.")
             if os.path.exists(card):
                 p2.image(card, caption="Island card in the game", use_container_width=True)
                 if st.button("🗑️ Remove card", key=f"rm_{pid}"):
