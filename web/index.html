@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crescendo Island</title>
+<meta name="description" content="A cozy 3D game where the music changes as you travel between five floating islands.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
+<!-- Three.js comes from a CDN through an import map: no build step needed -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root {
+    --ink: #4a3f5c; --soft: #8a7d9c; --pill: rgba(255,255,255,0.88); --accent: #ef7b8f;
+    --shadow: 0 6px 24px rgba(90, 70, 130, 0.18);
+    font-family: "Nunito", "Segoe UI", system-ui, sans-serif; color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f3d6e8; }
+  #scene { position: fixed; inset: 0; }
+  #scene canvas { display: block; cursor: grab; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .pill { background: var(--pill); border: none; border-radius: 999px; box-shadow: var(--shadow);
+          padding: 8px 16px; backdrop-filter: blur(6px); }
+
+  /* Island labels follow the islands (positioned from JavaScript) */
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  .island-label { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap;
+                  font-weight: 700; font-size: 15px; padding: 7px 14px; transition: background .2s, transform .05s; }
+  .island-label:hover, .island-label.here { background: #fff; }
+  .island-label.here::after { content: " · you are here"; font-weight: 400; color: var(--soft); }
+
+  /* Top bar */
+  #brand { position: fixed; top: 16px; left: 16px; display: flex; gap: 8px; align-items: center; }
+  #brand .title { font-weight: 800; letter-spacing: .5px; }
+  #status { font-size: 13px; color: var(--soft); }
+  #status::before { content: "●"; margin-right: 6px; color: #b5b0bd; }
+  #status.on::before { color: #6cc59a; }
+  #topright { position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; }
+  #topright button { padding: 8px 14px; }
+
+  /* Now playing */
+  #nowplaying { position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+                font-size: 15px; display: flex; gap: 10px; align-items: center; white-space: nowrap; }
+  #nowplaying .note { display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-3px); } }
+  #hints { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 13px;
+           color: var(--soft); white-space: nowrap; background: rgba(255,255,255,.6); padding: 5px 14px; border-radius: 999px; }
+  kbd { font-family: inherit; background: #fff; border-radius: 6px; padding: 0 6px; box-shadow: 0 1px 0 #d8cfe4; }
+
+  /* Island card (photo -> anime card + DJ intro) */
+  #card { position: fixed; top: 76px; right: 16px; width: min(340px, calc(100vw - 32px)); background: #fffaf4;
+          border-radius: 20px; box-shadow: var(--shadow); padding: 12px; transform: translateX(120%);
+          transition: transform .6s cubic-bezier(.2,.9,.3,1.2); }
+  #card.show { transform: none; }
+  #card .img { aspect-ratio: 4/3; border-radius: 14px; background-size: cover; background-position: center;
+               display: grid; place-items: center; overflow: hidden; position: relative; }
+  #card .img .emoji { font-size: 64px; }
+  #card .img .hint { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 12px; color: #fff;
+                     text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  #card h2 { margin: 12px 4px 2px; font-size: 22px; }
+  #card .track { margin: 0 4px 10px; color: var(--soft); font-size: 14px; }
+  #card .dj { background: #f4eefc; border-radius: 14px; padding: 10px 12px; font-size: 14px; line-height: 1.45; min-height: 64px; }
+  #card .dj b { display: block; font-size: 12px; color: #8b6fc4; letter-spacing: .5px; margin-bottom: 2px; }
+  #card .row { display: flex; justify-content: space-between; margin-top: 10px; gap: 8px; }
+  #card .row button { background: #fff; border: 1px solid #ece4f5; border-radius: 999px; padding: 6px 12px; font-size: 13px; }
+  #card .close { position: absolute; top: 18px; right: 18px; width: 30px; height: 30px; border-radius: 50%;
+                 border: none; background: rgba(255,255,255,.85); font-size: 16px; line-height: 1; }
+
+  /* Mochi's speech bubble + chat box */
+  #bubble { position: fixed; left: 0; top: 0; max-width: 260px; background: #fff; border-radius: 16px; padding: 10px 14px;
+            font-size: 14px; line-height: 1.4; box-shadow: var(--shadow); pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #bubble.show { opacity: 1; }
+  #bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent;
+                   border-bottom: 0; border-top-color: #fff; }
+  #bubble b { color: #e98a3c; }
+  #chat { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); display: none; gap: 8px;
+          width: min(520px, calc(100vw - 32px)); }
+  #chat.show { display: flex; }
+  #chat input { flex: 1; border: none; border-radius: 999px; padding: 12px 18px; font: inherit; box-shadow: var(--shadow); outline: none; }
+  #chat button { border: none; border-radius: 999px; padding: 0 18px; background: #f6b26b; color: #fff; font-weight: 700; box-shadow: var(--shadow); }
+
+  /* Toast (postcard status) */
+  #toast { position: fixed; top: 76px; left: 16px; max-width: 360px; background: #fff; border-radius: 16px; padding: 10px;
+           box-shadow: var(--shadow); font-size: 14px; display: none; gap: 10px; align-items: center; }
+  #toast.show { display: flex; }
+  #toast img { width: 96px; border-radius: 8px; }
+
+  /* Start screen: the browser only allows sound after a click */
+  #start { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(243, 214, 232, .55);
+           backdrop-filter: blur(4px); transition: opacity .8s; z-index: 10; }
+  #start.gone { opacity: 0; pointer-events: none; }
+  #start .box { text-align: center; padding: 20px; }
+  #start h1 { font-size: clamp(38px, 7vw, 72px); margin: 0; letter-spacing: 1px; color: #5b4a78; }
+  #start p { color: #7d6d93; font-size: 18px; margin: 8px 0 26px; }
+  #start button { font-size: 20px; font-weight: 800; padding: 14px 34px; background: #fff; color: #5b4a78; }
+  #start button:disabled { opacity: .6; cursor: wait; }
+  #start small { display: block; margin-top: 18px; color: #8a7d9c; }
+  #fallback { display: none; position: fixed; inset: 0; place-items: center; text-align: center; padding: 24px; }
+  @media (max-width: 700px) { #hints { display: none; } #nowplaying { bottom: 16px; } }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="labels"></div>
+
+<div id="brand"><span class="pill title">🎹 Crescendo Island</span><span class="pill" id="status">offline mode</span></div>
+<div id="topright">
+  <button class="pill" id="btn-overview" title="See all islands (Esc)">🗺️ All islands</button>
+  <button class="pill" id="btn-night" title="Day / night (N)">🌙</button>
+  <button class="pill" id="btn-mute" title="Sound on / off (M)">🔊</button>
+</div>
+
+<div id="nowplaying" class="pill"><span class="note">♪</span><span id="np-text">…</span></div>
+<div id="hints">Click an island to travel · drag to look around · click <b>Mochi</b> to chat · <kbd>1</kbd>–<kbd>5</kbd> islands · <kbd>P</kbd> postcard · <kbd>N</kbd> night</div>
+
+<aside id="card" aria-live="polite">
+  <div class="img"></div>
+  <button class="close" aria-label="Close card">✕</button>
+  <h2></h2>
+  <p class="track"></p>
+  <div class="dj"><b>📻 DJ KUMO · CRESCENDO FM</b><span class="dj-text"></span></div>
+  <div class="row"><button id="btn-dj">📻 Another DJ intro</button><button id="btn-postcard">💌 Send postcard</button></div>
+</aside>
+
+<div id="bubble"></div>
+<form id="chat" autocomplete="off"><input id="chat-input" placeholder="Talk to Mochi… (Esc to close)" maxlength="200"><button>Send</button></form>
+<div id="toast"></div>
+
+<div id="start"><div class="box">
+  <h1>Crescendo Island</h1>
+  <p>Five floating islands. Each one has its own music.</p>
+  <button class="pill" id="btn-start" disabled>Loading music…</button>
+  <small>Best with headphones 🎧</small>
+</div></div>
+<div id="fallback"><div><h2>3D isn't available here</h2><p>This browser can't show WebGL. Please try Chrome or Edge.</p></div></div>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>

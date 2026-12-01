@@ -1,0 +1,34 @@
+# Crescendo Island settings (used by the Python parts: composer, cards, server).
+# The game itself (web/) reads web/islands.json, which build/compose.py writes.
+
+islands:
+  cafe:
+    name: "Café"
+    mood: "rainy afternoon, warm coffee, slow and cozy"
+    ambient: rain
+  pianobar:
+    name: "Piano Bar"
+    mood: "late night jazz, soft lights, a little melancholic"
+    ambient: vinyl
+  beach:
+    name: "Beach"
+    mood: "sunny afternoon by the sea, light and carefree"
+    ambient: waves
+  hill:
+    name: "Cherry Blossom Hill"
+    mood: "spring morning, falling petals, gentle and hopeful"
+    ambient: birds
+  lighthouse:
+    name: "Lighthouse"
+    mood: "evening by the lighthouse, wind and waves, calm and thoughtful"
+    ambient: wind
+
+llm:
+  provider: ollama        # "ollama" (local, no key) or "gemini" (GEMINI_API_KEY in .env)
+  ollama_model: gemma3:4b
+  ollama_url: http://localhost:11434
+  gemini_model: gemini-2.5-flash
+  timeout: 120
+
+server:
+  port: 8000

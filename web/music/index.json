@@ -1,0 +1,67 @@
+{
+  "cafe": {
+    "name": "Café",
+    "mood": "rainy afternoon, warm coffee, slow and cozy",
+    "title": "Rainy Café Afternoon",
+    "tempo": 75.0,
+    "chords": [
+      "Fmaj9",
+      "Cmaj7",
+      "Am7",
+      "Em7"
+    ],
+    "source": "composed by the LLM"
+  },
+  "pianobar": {
+    "name": "Piano Bar",
+    "mood": "late night jazz, soft lights, a little melancholic",
+    "title": "Raindrops on the Keys",
+    "tempo": 76.0,
+    "chords": [
+      "Am7",
+      "Fmaj7",
+      "Cmaj7",
+      "G6"
+    ],
+    "source": "composed by the LLM"
+  },
+  "beach": {
+    "name": "Beach",
+    "mood": "sunny afternoon by the sea, light and carefree",
+    "title": "Sunlit Shoreline",
+    "tempo": 76.0,
+    "chords": [
+      "Fmaj9",
+      "Cmaj7",
+      "Am7",
+      "Em7"
+    ],
+    "source": "composed by the LLM"
+  },
+  "hill": {
+    "name": "Cherry Blossom Hill",
+    "mood": "spring morning, falling petals, gentle and hopeful",
+    "title": "Cherry Blossom Dreams",
+    "tempo": 75.0,
+    "chords": [
+      "Cmaj7",
+      "Am7",
+      "Dm7",
+      "G7"
+    ],
+    "source": "composed by the LLM"
+  },
+  "lighthouse": {
+    "name": "Lighthouse",
+    "mood": "evening by the lighthouse, wind and waves, calm and thoughtful",
+    "title": "Lighthouse Evening Glow",
+    "tempo": 75.0,
+    "chords": [
+      "Fmaj9",
+      "Cmaj7",
+      "Am7",
+      "Em7"
+    ],
+    "source": "composed by the LLM"
+  }
+}

@@ -1,0 +1,10 @@
+﻿.venv/
+__pycache__/
+*.pyc
+.env
+postcards/
+server_out.txt
+server_err.txt
+# Your own photos stay on your computer (the anime cards made from them are shared).
+photos/*
+!photos/.gitkeep
