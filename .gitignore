@@ -7,3 +7,4 @@ server_err.txt
 # Your own photos stay on your computer (the anime cards made from them are shared).
 photos/*
 !photos/.gitkeep
+postcards/
