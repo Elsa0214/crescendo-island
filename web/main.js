@@ -265,18 +265,55 @@ function updateFloating(now) {
   }
 }
 
+// ---------- 🎲 Surprise me: random island, like a roulette ----------
+// The camera shows all islands, a golden light jumps from label to label,
+// getting slower (with a "tick" note each time), stops on a random island
+// (never the one you're on), and Lumi hops there.
+let spinning = false;
+function surprise() {
+  if (spinning || hop || !started) return;
+  spinning = true;
+  overview();
+  const n = ISLANDS.length;
+  let chosen = Math.floor(Math.random() * (n - 1));
+  if (chosen >= current) chosen += 1;                       // skip the current island
+  const first = (current + 1) % n;
+  const steps = 2 * n + ((chosen - first + n) % n) + 1;     // two full rounds, then land on `chosen`
+  let step = 0, delay = 70;
+  const tick = () => {
+    const i = (first + step) % n;
+    ui.spotlight(i);
+    music.playNote(step % 8, ISLANDS[current].id, info[ISLANDS[current].id]?.lead);
+    step += 1;
+    if (step < steps) {
+      delay *= 1.17;                                       // slow down like a wheel
+      setTimeout(tick, delay);
+    } else {
+      setTimeout(() => {
+        ui.spotlight(-1);
+        spinning = false;
+        ui.toast(`🎲 Lumi rolled the <b>${ISLANDS[chosen].emoji} ${ISLANDS[chosen].name}</b>!`, null, 2500);
+        travelTo(chosen);
+      }, 650);
+    }
+  };
+  setTimeout(tick, 500);                                     // let the camera start moving first
+}
+
 window.addEventListener('keydown', e => {
-  if (ui.chatOpen() || !started) return;
+  if (ui.chatOpen() || !started || spinning) return;
   const n = parseInt(e.key, 10);
   const key = KEYS.indexOf(e.key.toLowerCase());
   if (key >= 0 && !e.repeat && !hop) playKey(key);
   else if (n >= 1 && n <= ISLANDS.length) travelTo(n - 1);
+  else if (e.key === 'r' || e.key === 'R') surprise();
   else if (e.key === 'Escape') overview();
   else if (e.key === 'p' || e.key === 'P') postcard();
   else if (e.key === 'n' || e.key === 'N') toggleNight();
   else if (e.key === 'm' || e.key === 'M') mute();
   else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); ui.openChat(); }
 });
+document.getElementById('btn-random').onclick = surprise;
 document.getElementById('btn-overview').onclick = overview;
 document.getElementById('btn-night').onclick = toggleNight;
 document.getElementById('btn-mute').onclick = mute;
@@ -355,4 +392,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // For testing in the browser console / automated checks.
-window.crescendo = { travelTo, playKey, levels: music.levels, get current() { return current; }, toggleNight, overview };
+window.crescendo = { travelTo, playKey, surprise, levels: music.levels, get current() { return current; }, toggleNight, overview };

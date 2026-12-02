@@ -33,6 +33,8 @@
                   font-weight: 700; font-size: 15px; padding: 7px 14px; transition: background .2s, transform .05s; }
   .island-label:hover, .island-label.here { background: #fff; }
   .island-label.here::after { content: " · you are here"; font-weight: 400; color: var(--soft); }
+  /* Random pick: the label the "roulette" is on right now */
+  .island-label.spot { background: #ffe9a8; box-shadow: 0 0 0 3px #ffd56b, 0 0 22px #ffd56b; font-size: 1.12em; }
 
   /* Top bar */
   #brand { position: fixed; top: 16px; left: 16px; display: flex; gap: 8px; align-items: center; }
@@ -110,13 +112,14 @@
 
 <div id="brand"><span class="pill title">🎹 Crescendo Island</span><span class="pill" id="status">offline mode</span></div>
 <div id="topright">
+  <button class="pill" id="btn-random" title="Random island (R)">🎲 Surprise me</button>
   <button class="pill" id="btn-overview" title="See all islands (Esc)">🗺️ All islands</button>
   <button class="pill" id="btn-night" title="Day / night (N)">🌙</button>
   <button class="pill" id="btn-mute" title="Sound on / off (M)">🔊</button>
 </div>
 
 <div id="nowplaying" class="pill"><span class="note">♪</span><span id="np-text">…</span></div>
-<div id="hints">Click an island to travel · drag to look around · click <b>Mochi</b> to chat · <kbd>1</kbd>–<kbd>5</kbd> islands · <kbd>P</kbd> postcard · <kbd>N</kbd> night</div>
+<div id="hints">Click an island to travel · drag to look around · click <b>Mochi</b> to chat · <kbd>1</kbd>–<kbd>5</kbd> islands · <kbd>R</kbd> random · <kbd>A</kbd>–<kbd>K</kbd> play · <kbd>P</kbd> postcard · <kbd>N</kbd> night</div>
 
 <aside id="card" aria-live="polite">
   <div class="img"></div>

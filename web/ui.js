@@ -54,6 +54,10 @@ export function makeLabels(islands, onClick) {
     labels.push(b);
   });
 }
+// Light up one label (for the random pick); -1 = none.
+export function spotlight(i) {
+  labels.forEach((b, k) => b.classList.toggle('spot', k === i));
+}
 export function placeLabel(i, x, y, visible, here) {
   const b = labels[i];
   b.style.visibility = visible ? 'visible' : 'hidden';
