@@ -26,7 +26,10 @@ export async function findServer() {
       }
     } catch { /* try the next one */ }
   }
-  $('#status').textContent = 'offline mode';
+  // No laptop server: use the cloud AI (n8n workflow with Gemini), so the
+  // online version has a real AI DJ and cat too.
+  $('#status').textContent = 'AI on (Gemini via n8n)';
+  $('#status').classList.toggle('on', true);
   return false;
 }
 async function post(path, body) {
@@ -34,6 +37,28 @@ async function post(path, body) {
                                       body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
   if (!r.ok) throw new Error(r.status);
   return r.json();
+}
+
+// ---------- cloud AI (n8n) ----------
+// One n8n webhook voices both characters; the tag at the start says who
+// speaks ([DJ] or [MOCHI]). n8n keeps a short memory per sessionId.
+const CLOUD = 'https://elsa0214.app.n8n.cloud/webhook/crescendo-ai';
+const SESSION = Math.random().toString(36).slice(2, 10);       // one per visit, nothing personal
+const NAMES = { cafe: 'Café', pianobar: 'Piano Bar', beach: 'Beach', hill: 'Cherry Blossom Hill', lighthouse: 'Lighthouse' };
+async function askCloud(tag, message) {
+  const r = await fetch(CLOUD, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                 body: JSON.stringify({ message: `[${tag}] ${message}`, sessionId: `${SESSION}-${tag}` }),
+                                 signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(r.status);
+  const j = await r.json();
+  let text = String(j.message ?? j.output ?? j.text ?? '').trim();
+  text = text.replace(/^\[?(DJ|MOCHI)\]?\s*[:=-]?\s*/i, '').replace(/^(DJ Kumo|Mochi)\s*:\s*/i, '').replace(/\*/g, '');
+  if (!text || j.success === false) throw new Error('empty');
+  return text.length > 320 ? text.slice(0, 317) + '…' : text;
+}
+function cloudFailed() {
+  $('#status').textContent = 'offline mode';
+  $('#status').classList.toggle('on', false);
 }
 
 const pick = list => list[Math.floor(Math.random() * list.length)];
@@ -109,6 +134,11 @@ export async function askDJ(isl, info) {
   let text;
   if (API !== null) {
     try { text = (await post('/api/dj', { island: isl.id })).text; } catch { /* fallback below */ }
+  } else {
+    try {
+      text = await askCloud('DJ', `Lumi just arrived on the island: ${isl.name}. Mood: ${info?.mood || 'cozy'}. ` +
+                                  `Track title: "${info?.title || 'this one'}" (${info?.style || 'lo-fi'}). Introduce it.`);
+    } catch { cloudFailed(); }
   }
   text ||= `${pick(DJ_FALLBACK)} Here's "${info?.title || 'this one'}".`;
   if (token === djToken) typeText(el, text);          // ignore old answers after travelling on
@@ -152,6 +182,9 @@ export function setupChat(getIsland) {
     let text;
     if (API !== null) {
       try { text = (await post('/api/chat', { message: msg, history: history.slice(-6), island: getIsland() })).text; } catch { /* fallback */ }
+    } else {
+      try { text = await askCloud('MOCHI', `(We are on the island: ${NAMES[getIsland()] || 'Crescendo Island'}.) ${msg.slice(0, 300)}`); }
+      catch { cloudFailed(); }
     }
     text ||= pick(CAT_FALLBACK);
     history.push({ who: 'Lumi', text: msg }, { who: 'Mochi', text });

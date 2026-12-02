@@ -48,7 +48,8 @@ copy .env.example .env      # only needed for a Gemini key
 
 The LLM is [Ollama](https://ollama.com) by default (local, free): `ollama pull gemma3:4b`.
 For Gemini, set `provider: gemini` in `config.yaml` and `GEMINI_API_KEY` in `.env`.
-Without a server or LLM the game still works, with built-in DJ and Mochi lines.
+Without the laptop server (for example online), DJ Kumo and Mochi use the cloud AI
+(n8n + Gemini, see below); if that is not reachable either, built-in lines.
 
 ```powershell
 .venv\Scripts\streamlit run builder.py        # Island Builder: moods, music, photos → cards
@@ -65,10 +66,12 @@ Without a server or LLM the game still works, with built-in DJ and Mochi lines.
  │ compose.py  LLM→JSON→ │ music/    │ Web Audio · study timer  │
  │   render.py → .wav    │ cards/    └──────────┬───────────────┘
  │ stylize.py  photo →   │                      │ fetch
- │   anime card          │           ┌──────────▼───────────────┐
- └───────────────────────┘           │ server/api.py  FastAPI   │
-                                     │ /dj /chat → LLM (Ollama) │
-                                     └──────────────────────────┘
+ │   anime card          │     on the laptop    │    online (GitHub Pages)
+ └───────────────────────┘ ┌──────────▼─────────┐ ┌────────▼──────────────┐
+                           │ server/api.py      │ │ n8n webhook           │
+                           │ FastAPI → Ollama   │ │ AI Agent → Gemini     │
+                           │ /dj /chat          │ │ [DJ]/[MOCHI] + memory │
+                           └────────────────────┘ └───────────────────────┘
 ```
 
 - **The game** (`web/`) is plain HTML + JavaScript with Three.js from a CDN: no build step. Islands, Lumi and Mochi are made from basic shapes (`islands.js`).
@@ -77,12 +80,14 @@ Without a server or LLM the game still works, with built-in DJ and Mochi lines.
 - **Renderer** (`build/render.py`): numpy makes piano, bass, drums, vinyl and ambience: no soundfont needed.
 - **Cards** (`build/stylize.py`): `anime` = OpenCV cel-shading (smoothing, k-means flat colours, soft outlines); painting styles = fast neural style transfer (ONNX).
 - **Character server** (`server/api.py`): keeps an API key in `.env`, out of the web page. It also serves the game.
+- **Cloud AI** (n8n workflow "Crescendo Island AI"): Webhook → AI Agent (Gemini, short memory per visit) → Respond to Webhook. One agent voices both characters; the game starts each message with `[DJ]` or `[MOCHI]`. No key is in the web page: the Gemini credential stays in n8n.
 
-## GitHub Pages
+## Online (GitHub Pages)
 
-The `web/` folder is a complete static site, so it can be published on GitHub
-Pages. Online, the game looks for the character server on your laptop
-(`http://127.0.0.1:8000`); if it isn't running, it uses the built-in lines.
+The `web/` folder is a complete static site: **https://elsa0214.github.io/crescendo-island/**.
+Online, DJ Kumo and Mochi talk through the n8n webhook (Gemini), so anyone can try
+the AI without installing anything. Adding `?ai` to the link uses the server on
+your laptop (Ollama) instead. The music was composed by the LLM in the build step.
 
 ## Course units
 
@@ -93,6 +98,7 @@ Pages. Online, the game looks for the character server on your laptop
 | 8 Ollama | DJ, Mochi and composer on a local LLM |
 | 9 Neural style transfer | AI-generated pictures → island cards |
 | 12 LLM APIs | Music as JSON, DJ lines, Mochi chat |
+| 13 n8n agents | Online AI: webhook → AI Agent (Gemini) with memory → reply to the game |
 | 15 AI coding agents | Built with Claude Code, see `notes.md` |
 
 ## Ethics, privacy, copyright
