@@ -7,7 +7,9 @@ its own lo-fi piano track, and the music crossfades as you hop between them.
 
 AI builds the content:
 
-- **An LLM composes each island's music** as JSON (tempo, chord progression, 8-bar melody), and Python renders it into a lo-fi loop: piano, bass, a soft beat, vinyl crackle, and rain, waves, birds or wind.
+- **An LLM composes each island's music** as JSON (tempo and an 8-bar melody), and Python renders it in the island's own genre: lo-fi hip hop in the café, late-night jazz in the piano bar, bossa nova on the beach, a music box on Cherry Blossom Hill, ambient bells at the lighthouse.
+- **A study companion:** a focus timer (25/5, 50/10 or 15/3 minutes). When a session ends a bell rings, Mochi tells you to rest and Lumi rolls a random island for the break.
+- **Play along:** keys **A**–**K** play notes in the island's instrument, and they always fit the song.
 - **AI-generated pictures become anime-style island cards** that pop up when Lumi arrives (style transfer on your own computer).
 - **DJ Kumo** on the radio introduces each track, and **Mochi** the orange café cat chats with you in a speech bubble.
 - **Postcards from the island:** press **P** and an n8n agent emails you the 3D view with an AI-written caption.
@@ -29,7 +31,10 @@ run.bat                      # or: .venv\Scripts\python server\api.py  → open 
 | Talk to Mochi | Click Mochi (or press **C**), type, Enter |
 | DJ intro | Click the radio, or "Another DJ intro" on the card |
 | Postcard | **P** or "Send postcard" |
-| Day / night | **N** or 🌙 · Sound on/off: **M** |
+| Random island | **R** or 🎲 Surprise me |
+| Play notes | **A S D F G H J K** |
+| Study timer | **T** or ▶ (bottom left) · ↺ reset · ⏭ skip |
+| Day / night | **N** or 🌙 · Background music on/off: **M** or 🎵 (your notes still play) |
 
 ## Setup (Windows)
 

@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ISLANDS, R, buildIsland, buildLumi, buildMochi, mesh, setNightGlow } from './islands.js';
 import * as music from './music.js';
 import * as ui from './ui.js';
+import * as timer from './timer.js';
 
 // ---------- renderer, scene, camera ----------
 const hasWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
@@ -233,7 +234,12 @@ function postcard() {
   ui.sendPostcard(canvas, ISLANDS[current], info[ISLANDS[current].id]);
 }
 function overview() { ui.hideCard(); flyTo(OVERVIEW); }
-function mute() { document.getElementById('btn-mute').textContent = music.toggleMute() ? '🔇' : '🔊'; }
+// Background music off/on. Your keytar notes and the timer chime still play.
+function mute() {
+  const off = music.toggleMute();
+  document.getElementById('btn-mute').textContent = off ? '🔇' : '🎵';
+  ui.toast(off ? '🔇 Background music off. Play your own notes with <kbd>A</kbd>–<kbd>K</kbd>!' : '🎵 Background music on', null, 2500);
+}
 
 // ---------- Lumi's keytar: A S D F G H J K play along ----------
 const KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
@@ -307,6 +313,7 @@ window.addEventListener('keydown', e => {
   if (key >= 0 && !e.repeat && !hop) playKey(key);
   else if (n >= 1 && n <= ISLANDS.length) travelTo(n - 1);
   else if (e.key === 'r' || e.key === 'R') surprise();
+  else if (e.key === 't' || e.key === 'T') timer.toggle();
   else if (e.key === 'Escape') overview();
   else if (e.key === 'p' || e.key === 'P') postcard();
   else if (e.key === 'n' || e.key === 'N') toggleNight();
@@ -322,6 +329,22 @@ document.getElementById('btn-postcard').onclick = postcard;
 document.querySelector('#card .close').onclick = ui.hideCard;
 ui.makeLabels(ISLANDS, i => started && travelTo(i));
 ui.setupChat(() => ISLANDS[current].id);
+
+// Study timer: when a focus session ends, a bell rings, Mochi tells you to
+// rest, and Lumi rolls a new island for the break (new place, new music).
+timer.setup({
+  onFocusEnd(breakMin) {
+    music.chime(true);
+    ui.toast(`☕ Focus session done! Take a ${breakMin}-minute break.`, null, 6000);
+    ui.sayMochi('Break time! Stretch with me, nya~ 🐾 Let\'s go somewhere new.');
+    setTimeout(surprise, 1500);
+  },
+  onBreakEnd() {
+    music.chime(false);
+    ui.toast('📚 Break is over. Press ▶ (or <kbd>T</kbd>) when you\'re ready to focus again.', null, 8000);
+    ui.sayMochi('Back to studying! I\'ll keep you company. 📖');
+  },
+});
 
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
@@ -392,4 +415,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // For testing in the browser console / automated checks.
-window.crescendo = { travelTo, playKey, surprise, levels: music.levels, get current() { return current; }, toggleNight, overview };
+window.crescendo = { travelTo, playKey, surprise, timer, levels: music.levels, get current() { return current; }, toggleNight, overview };

@@ -10,6 +10,10 @@ const FADE = 2.0;          // seconds
 const ctx = new (window.AudioContext || window.webkitAudioContext)();
 const master = ctx.createGain();
 master.connect(ctx.destination);
+// The island loops go through their own volume knob ("musicBus"), so you can
+// turn the background music off and still play notes / hear the timer chime.
+const musicBus = ctx.createGain();
+musicBus.connect(master);
 const gains = {};          // island id -> GainNode
 const buffers = {};        // island id -> decoded audio
 let current = null;
@@ -37,7 +41,7 @@ export async function start() {
   for (const id of ISLAND_IDS) {
     const g = ctx.createGain();
     g.gain.value = 0;
-    g.connect(master);
+    g.connect(musicBus);
     gains[id] = g;
     if (!buffers[id]) continue;
     const src = ctx.createBufferSource();
@@ -62,13 +66,14 @@ export function setIsland(id, force = false) {
   }
 }
 
+// Background music on/off. Your own notes, jingles and the timer chime keep playing.
 let muted = false;
 export function toggleMute() {
   muted = !muted;
   const now = ctx.currentTime;
-  master.gain.cancelScheduledValues(now);
-  master.gain.setValueAtTime(master.gain.value, now);
-  master.gain.linearRampToValueAtTime(muted ? 0 : 1, now + 0.3);
+  musicBus.gain.cancelScheduledValues(now);
+  musicBus.gain.setValueAtTime(musicBus.gain.value, now);
+  musicBus.gain.linearRampToValueAtTime(muted ? 0 : 1, now + 0.3);
   return muted;
 }
 
@@ -116,6 +121,13 @@ export function jingle(island, lead) {
   if (!started) return;
   const base = 72 + (OCTAVE[island] || 0);
   [0, 4, 7, 12, 16].forEach((st, k) => pluck(base + st, lead, ctx.currentTime + k * 0.11, 0.6));
+}
+
+// Study timer chime: bells going up (break!) or down (back to focus).
+export function chime(up = true) {
+  if (!started) return;
+  const notes = up ? [72, 76, 79, 84] : [84, 79, 76, 72];
+  notes.forEach((m, k) => pluck(m, 'bell', ctx.currentTime + k * 0.22, 0.9));
 }
 
 // Volume levels for the tests / debugging.

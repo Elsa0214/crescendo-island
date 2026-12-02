@@ -54,6 +54,25 @@
            color: var(--soft); white-space: nowrap; background: rgba(255,255,255,.6); padding: 5px 14px; border-radius: 999px; }
   kbd { font-family: inherit; background: #fff; border-radius: 6px; padding: 0 6px; box-shadow: 0 1px 0 #d8cfe4; }
 
+  /* Study timer (bottom left) */
+  #timer { position: fixed; left: 16px; bottom: 56px; width: 190px; border-radius: 20px; padding: 12px 14px;
+           text-align: center; transition: background .4s; }
+  #timer.break { background: rgba(232, 248, 238, .92); }
+  #t-mode { font-size: 13px; font-weight: 700; color: var(--soft); letter-spacing: .5px; }
+  #t-time { font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  #timer.running #t-time { color: #5b4a78; }
+  #timer.break.running #t-time { color: #3f8a63; }
+  #t-bar { height: 6px; border-radius: 3px; background: #ece4f5; overflow: hidden; margin: 4px 0 8px; }
+  #t-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+  #timer.break #t-bar i { background: #6cc59a; }
+  #timer button { border: none; background: #fff; border-radius: 999px; box-shadow: 0 1px 0 #d8cfe4; }
+  #t-row { display: flex; justify-content: center; gap: 6px; }
+  #t-row button { width: 38px; height: 32px; font-size: 15px; }
+  #t-presets { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
+  #t-presets button { font-size: 11px; padding: 2px 7px; color: var(--soft); }
+  #t-presets button.on { background: var(--accent); color: #fff; }
+  #t-stats { font-size: 12px; color: var(--soft); margin-top: 6px; }
+
   /* Island card (photo -> anime card + DJ intro) */
   #card { position: fixed; top: 76px; right: 16px; width: min(340px, calc(100vw - 32px)); background: #fffaf4;
           border-radius: 20px; box-shadow: var(--shadow); padding: 12px; transform: translateX(120%);
@@ -103,7 +122,8 @@
   #start button:disabled { opacity: .6; cursor: wait; }
   #start small { display: block; margin-top: 18px; color: #8a7d9c; }
   #fallback { display: none; position: fixed; inset: 0; place-items: center; text-align: center; padding: 24px; }
-  @media (max-width: 700px) { #hints { display: none; } #nowplaying { bottom: 16px; } }
+  @media (max-width: 700px) { #hints { display: none; } #nowplaying { bottom: 16px; }
+                              #timer { bottom: auto; top: 64px; transform: scale(.85); transform-origin: top left; } }
 </style>
 </head>
 <body>
@@ -115,11 +135,24 @@
   <button class="pill" id="btn-random" title="Random island (R)">🎲 Surprise me</button>
   <button class="pill" id="btn-overview" title="See all islands (Esc)">🗺️ All islands</button>
   <button class="pill" id="btn-night" title="Day / night (N)">🌙</button>
-  <button class="pill" id="btn-mute" title="Sound on / off (M)">🔊</button>
+  <button class="pill" id="btn-mute" title="Background music on / off (M). Your notes still play.">🎵</button>
+</div>
+
+<div id="timer" class="pill" aria-label="Study timer">
+  <div id="t-mode">📚 Focus</div>
+  <div id="t-time">25:00</div>
+  <div id="t-bar"><i></i></div>
+  <div id="t-row">
+    <button id="t-play" title="Start / pause (T)">▶</button>
+    <button id="t-reset" title="Reset">↺</button>
+    <button id="t-skip" title="Skip to the next part">⏭</button>
+  </div>
+  <div id="t-presets" title="Focus / break minutes"><button>25 / 5</button><button>50 / 10</button><button>15 / 3</button></div>
+  <div id="t-stats">🍅 0 today</div>
 </div>
 
 <div id="nowplaying" class="pill"><span class="note">♪</span><span id="np-text">…</span></div>
-<div id="hints">Click an island to travel · drag to look around · click <b>Mochi</b> to chat · <kbd>1</kbd>–<kbd>5</kbd> islands · <kbd>R</kbd> random · <kbd>A</kbd>–<kbd>K</kbd> play · <kbd>P</kbd> postcard · <kbd>N</kbd> night</div>
+<div id="hints">Click an island to travel · drag to look around · click <b>Mochi</b> to chat · <kbd>1</kbd>–<kbd>5</kbd> islands · <kbd>R</kbd> random · <kbd>A</kbd>–<kbd>K</kbd> play · <kbd>T</kbd> timer · <kbd>M</kbd> music · <kbd>P</kbd> postcard · <kbd>N</kbd> night</div>
 
 <aside id="card" aria-live="polite">
   <div class="img"></div>
