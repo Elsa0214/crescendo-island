@@ -51,7 +51,8 @@ async function askCloud(tag, message) {
                                  signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
-  let text = String(j.message ?? j.output ?? j.text ?? '').trim();
+  // Keep only the first paragraph (Gemini sometimes adds a line for the other character).
+  let text = String(j.message ?? j.output ?? j.text ?? '').trim().split(/\n\s*\n/)[0].trim();
   text = text.replace(/^\[?(DJ|MOCHI)\]?\s*[:=-]?\s*/i, '').replace(/^(DJ Kumo|Mochi)\s*:\s*/i, '').replace(/\*/g, '');
   if (!text || j.success === false) throw new Error('empty');
   return text.length > 320 ? text.slice(0, 317) + '…' : text;
