@@ -88,8 +88,9 @@ const INSTRUMENTS = {
   musicbox: [[1, 1, 2.6], [3, 0.45, 5.6], [5.4, 0.2, 8.6]],
   bell:     [[1, 1, 0.9], [2.76, 0.5, 1.8], [5.4, 0.25, 3], [8.9, 0.12, 5]],
 };
-// A pentatonic scale (C D E G A) fits every island's chords, so any key sounds good.
-const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+// Keys A S D F G H J K = C D E F G A B C (one octave of the C major scale).
+// All island songs are in C major / A minor, so these notes fit every song.
+const PENTA = [0, 2, 4, 5, 7, 9, 11, 12];
 const OCTAVE = { hill: 12, beach: 0, lighthouse: -12, pianobar: 0, cafe: 0 };
 const keys = ctx.createGain();
 keys.gain.value = 0.35;

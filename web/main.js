@@ -241,7 +241,7 @@ function mute() {
   ui.toast(off ? '🔇 Background music off. Play your own notes with <kbd>A</kbd>–<kbd>K</kbd>!' : '🎵 Background music on', null, 2500);
 }
 
-// ---------- Lumi's keytar: A S D F G H J K play along ----------
+// ---------- Lumi's keytar: A S D F G H J K = C D E F G A B C ----------
 const KEYS = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k'];
 const noteColours = ['#ef7b8f', '#f6b26b', '#ffd56b', '#86cfa7', '#7cc6e0', '#9f86d8', '#ef8fb1', '#5fb894'];
 const floating = [];
