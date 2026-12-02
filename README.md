@@ -3,7 +3,11 @@
 A cozy 3D web game where **the music changes as you travel**. Guide Lumi, a
 little travelling musician, across five pastel floating islands: a café, a
 piano bar, a beach, a cherry blossom hill and a lighthouse. Each island has
-its own lo-fi piano track, and the music crossfades as you hop between them.
+its own music in its own genre, and the music crossfades as you hop between them.
+
+**▶ Play online: https://elsa0214.github.io/crescendo-island/** (Chrome or Edge, sound on)
+
+*Final project for AI Frontiers (MMI5190E), Prof. Luarn, Hochschule Pforzheim, WS 2026/27.*
 
 AI builds the content:
 
