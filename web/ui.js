@@ -9,7 +9,11 @@ const $ = s => document.querySelector(s);
 // ---------- character server ----------
 let API = null;            // '' = same server as the page, or 'http://127.0.0.1:8000', or null = offline
 export async function findServer() {
-  const candidates = location.protocol.startsWith('http') ? ['', 'http://127.0.0.1:8000'] : ['http://127.0.0.1:8000'];
+  // Opened from the laptop server: ask that server. Online (GitHub Pages): use the
+  // built-in lines, unless the link ends in ?ai, then try the server on your laptop.
+  // (Asking localhost from a public page makes Chrome show a permission popup.)
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const candidates = local ? [''] : new URLSearchParams(location.search).has('ai') ? ['http://127.0.0.1:8000'] : [];
   for (const base of candidates) {
     try {
       const r = await fetch(base + '/api/health', { signal: AbortSignal.timeout(1500) });
