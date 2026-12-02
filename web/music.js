@@ -131,5 +131,12 @@ export function chime(up = true) {
   notes.forEach((m, k) => pluck(m, 'bell', ctx.currentTime + k * 0.22, 0.9));
 }
 
+// Everything you hear, as a stream (used to record the demo video with sound).
+export function recordingStream() {
+  const dest = ctx.createMediaStreamDestination();
+  master.connect(dest);
+  return dest.stream;
+}
+
 // Volume levels for the tests / debugging.
 export const levels = () => Object.fromEntries(Object.entries(gains).map(([k, g]) => [k, +g.gain.value.toFixed(2)]));

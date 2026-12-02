@@ -409,4 +409,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // For testing in the browser console / automated checks.
-window.crescendo = { travelTo, playKey, surprise, timer, levels: music.levels, get current() { return current; }, toggleNight, overview };
+window.crescendo = { travelTo, playKey, surprise, timer, recordingStream: music.recordingStream, levels: music.levels, get current() { return current; }, toggleNight, overview };

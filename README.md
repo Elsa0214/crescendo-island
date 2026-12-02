@@ -6,6 +6,7 @@ piano bar, a beach, a cherry blossom hill and a lighthouse. Each island has
 its own music in its own genre, and the music crossfades as you hop between them.
 
 **▶ Play online: https://elsa0214.github.io/crescendo-island/** (Chrome or Edge, sound on)
+· **🎬 [Demo video (1:38)](https://elsa0214.github.io/crescendo-island/demo.mp4)**
 
 *Final project for AI Frontiers (MMI5190E), Prof. Luarn, Hochschule Pforzheim, WS 2026/27.*
 
