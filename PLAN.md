@@ -9,8 +9,8 @@
 - [x] Island cards from photos + Streamlit Island Builder (day 4)
 - [x] Radio DJ (LLM via FastAPI server)
 - [x] Mochi chat in a speech bubble (LLM)
-- [x] Postcard: P → framed screenshot + AI caption → server → n8n
-- [ ] n8n postcard workflow live, test email received
+- [x] Random island (🎲 roulette) and study timer (focus / break)
+- ~~Postcard → n8n email~~ (removed 2026-12-03 at Elsa's request)
 - [ ] Code on GitHub + game on GitHub Pages
 
 ## Could (stretch)
@@ -20,7 +20,7 @@
 - [x] Play along on laptop keys (A–K), in each island's instrument
 
 ## Deliverables
-- [x] README, exported n8n workflow (`n8n/postcard.json`)
+- [x] README
 - [x] 5 AI-generated pictures → island cards
 - [ ] 2–3 minute demo video
 - [ ] Project page on the personal webpage

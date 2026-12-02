@@ -1,4 +1,4 @@
-﻿# 🎹 Crescendo Island
+# 🎹 Crescendo Island
 
 A cozy 3D web game where **the music changes as you travel**. Guide Lumi, a
 little travelling musician, across five pastel floating islands: a café, a
@@ -12,7 +12,6 @@ AI builds the content:
 - **Play along:** keys **A**–**K** play C D E F G A B C in the island's instrument, in the same key as the song.
 - **AI-generated pictures become anime-style island cards** that pop up when Lumi arrives (style transfer on your own computer).
 - **DJ Kumo** on the radio introduces each track, and **Mochi** the orange café cat chats with you in a speech bubble.
-- **Postcards from the island:** press **P** and an n8n agent emails you the 3D view with an AI-written caption.
 
 *Crescendo* is music growing louder, just like the music swelling as you arrive on each island.
 
@@ -30,7 +29,6 @@ run.bat                      # or: .venv\Scripts\python server\api.py  → open 
 | Look around | Drag to rotate, scroll to zoom; **Esc** / 🗺️ = all islands |
 | Talk to Mochi | Click Mochi (or press **C**), type, Enter |
 | DJ intro | Click the radio, or "Another DJ intro" on the card |
-| Postcard | **P** or "Send postcard" |
 | Random island | **R** or 🎲 Surprise me |
 | Play notes | **A S D F G H J K** = C D E F G A B C |
 | Study timer | **T** or ▶ (bottom left) · ↺ reset · ⏭ skip |
@@ -41,13 +39,12 @@ run.bat                      # or: .venv\Scripts\python server\api.py  → open 
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env      # n8n webhook URL (and Gemini key, if you use Gemini)
+copy .env.example .env      # only needed for a Gemini key
 ```
 
 The LLM is [Ollama](https://ollama.com) by default (local, free): `ollama pull gemma3:4b`.
 For Gemini, set `provider: gemini` in `config.yaml` and `GEMINI_API_KEY` in `.env`.
-Without a server or LLM the game still works: built-in DJ and Mochi lines, and
-postcards are downloaded instead of emailed.
+Without a server or LLM the game still works, with built-in DJ and Mochi lines.
 
 ```powershell
 .venv\Scripts\streamlit run builder.py        # Island Builder: moods, music, photos → cards
@@ -58,24 +55,24 @@ postcards are downloaded instead of emailed.
 ## How it works
 
 ```
- BUILD STEP (Python, once)             GAME (browser, Three.js)          AGENT (n8n)
+ BUILD STEP (Python, once)             GAME (browser, Three.js)
  ┌───────────────────────┐   files   ┌──────────────────────────┐
  │ builder.py  Streamlit │──────────▶│ web/  islands · Lumi ·   │
- │ compose.py  LLM→JSON→ │ music/    │ Web Audio crossfades     │
+ │ compose.py  LLM→JSON→ │ music/    │ Web Audio · study timer  │
  │   render.py → .wav    │ cards/    └──────────┬───────────────┘
  │ stylize.py  photo →   │                      │ fetch
- │   anime card          │           ┌──────────▼───────────────┐  POST  ┌─────────────────┐
- └───────────────────────┘           │ server/api.py  FastAPI   │──────▶│ Webhook → Gmail │
-                                     │ /dj /chat /postcard → LLM│        └─────────────────┘
+ │   anime card          │           ┌──────────▼───────────────┐
+ └───────────────────────┘           │ server/api.py  FastAPI   │
+                                     │ /dj /chat → LLM (Ollama) │
                                      └──────────────────────────┘
 ```
 
 - **The game** (`web/`) is plain HTML + JavaScript with Three.js from a CDN: no build step. Islands, Lumi and Mochi are made from basic shapes (`islands.js`).
 - **Music** (`web/music.js`): all five loops start together and keep playing; arriving on an island ramps its volume up over 2 s and the others down. The browser only allows sound after a click, hence the "Tap to start" screen.
-- **Composer** (`build/compose.py`): the LLM picks one of six known lo-fi progressions and writes only the melody, in C major. The JSON is checked (notes, lengths, 32 beats); broken JSON gets one retry, then a built-in piece.
+- **Composer** (`build/compose.py`): every island has its own chord progression, tempo range, scale and instruments (config.yaml); the LLM writes the melody and picks the tempo. The JSON is checked (notes, lengths, 32 beats); broken JSON gets one retry, then a built-in piece.
 - **Renderer** (`build/render.py`): numpy makes piano, bass, drums, vinyl and ambience: no soundfont needed.
 - **Cards** (`build/stylize.py`): `anime` = OpenCV cel-shading (smoothing, k-means flat colours, soft outlines); painting styles = fast neural style transfer (ONNX).
-- **Character server** (`server/api.py`): keeps the API key and webhook URL in `.env`, out of the web page. It also serves the game.
+- **Character server** (`server/api.py`): keeps an API key in `.env`, out of the web page. It also serves the game.
 
 ## GitHub Pages
 
@@ -89,10 +86,9 @@ Pages. Online, the game looks for the character server on your laptop
 | --- | --- |
 | 1 Python, personal webpage | Game published on GitHub Pages, project page |
 | 7 Streamlit | Island Builder |
-| 8 Ollama | DJ, Mochi, composer and captions on a local LLM |
+| 8 Ollama | DJ, Mochi and composer on a local LLM |
 | 9 Neural style transfer | AI-generated pictures → island cards |
-| 12 LLM APIs | Music as JSON, DJ lines, captions |
-| 13 n8n agents | Postcard webhook → email |
+| 12 LLM APIs | Music as JSON, DJ lines, Mochi chat |
 | 15 AI coding agents | Built with Claude Code, see `notes.md` |
 
 ## Ethics, privacy, copyright

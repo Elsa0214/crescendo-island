@@ -1,8 +1,8 @@
 // Everything on top of the 3D view: island labels, the island card with the
-// DJ intro, Mochi's speech bubble + chat box, the postcard, and the talk with
-// the character server. If the server isn't running (for example on GitHub
-// Pages without your laptop), built-in lines are used and postcards are
-// downloaded instead of emailed, so the game always works.
+// DJ intro, Mochi's speech bubble + chat box, messages (toast), and the talk
+// with the character server. If the server isn't running (for example on
+// GitHub Pages without your laptop), built-in lines are used, so the game
+// always works.
 
 const $ = s => document.querySelector(s);
 
@@ -164,52 +164,4 @@ export function toast(html, img, ms = 8000) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   if (ms) toastTimer = setTimeout(() => t.classList.remove('show'), ms);
-}
-
-// ---------- postcard ----------
-// Puts the 3D view in a cream postcard frame with the island's name.
-function frame(canvas, isl, title) {
-  const W = 1200, H = 860, pad = 36;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = '#fffaf2'; g.fillRect(0, 0, W, H);
-  const iw = W - pad * 2, ih = H - pad * 2 - 90;
-  const s = Math.max(iw / canvas.width, ih / canvas.height);
-  const sw = iw / s, sh = ih / s;
-  g.drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, pad, pad, iw, ih);
-  g.fillStyle = '#5b4a78'; g.font = 'bold 40px Segoe UI, sans-serif';
-  g.fillText(`Greetings from the ${isl.name}!`, pad, H - 58);
-  g.fillStyle = '#8a7d9c'; g.font = '24px Segoe UI, sans-serif';
-  g.fillText(`Crescendo Island  ·  ♪ ${title || 'lo-fi'}`, pad, H - 22);
-  g.font = '64px serif'; g.fillText(isl.emoji, W - pad - 72, H - 26);
-  return c;
-}
-let sending = false;
-export async function sendPostcard(canvas, isl, info) {
-  if (sending) return;
-  sending = true;
-  const card = frame(canvas, isl, info?.title);
-  const url = card.toDataURL('image/jpeg', 0.85);
-  const blob = await new Promise(r => card.toBlob(r, 'image/png'));
-  toast('💌 Writing your postcard…', url, 0);
-  try {
-    if (API === null) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `crescendo-postcard-${isl.id}.png`; a.click();
-      toast('💌 Postcard saved to your downloads.<br><small>Start the server to email it.</small>', url);
-      return;
-    }
-    const form = new FormData();
-    form.append('image', blob, `postcard-${isl.id}.png`);
-    form.append('island', isl.id);
-    form.append('track', info?.title || '');
-    const r = await fetch(API + '/api/postcard', { method: 'POST', body: form, signal: AbortSignal.timeout(120000) });
-    const res = await r.json();
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    toast(`💌 <b>${esc(res.sent ? 'Postcard sent!' : res.message)}</b><br><i>“${esc(res.caption)}”</i>`, url, 12000);
-  } catch (e) {
-    toast('💌 Sorry, the postcard got lost on the way.', url);
-  } finally {
-    sending = false;
-  }
 }

@@ -3,14 +3,13 @@ then open http://127.0.0.1:8000
 
 It does two jobs:
   1. serves the game (the web/ folder), so one command runs it all;
-  2. sits between the browser and the LLM / n8n, so the API key and the
-     webhook URL stay in .env and never end up in the web page.
+  2. sits between the browser and the LLM, so an API key stays in .env and
+     never ends up in the web page.
 
 Endpoints:
   GET  /api/health    -> is the server / LLM there?
   POST /api/dj        -> {"island": "beach"}            -> a short radio intro
   POST /api/chat      -> {"message": "...", "history"}  -> Mochi the cat answers
-  POST /api/postcard  -> form: image + island + track   -> caption, sent to n8n
 Every LLM call has a built-in fallback line, so the game always gets an answer.
 """
 
@@ -19,9 +18,8 @@ import os
 import random
 import sys
 
-import requests
 import uvicorn
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -115,40 +113,6 @@ def chat(req: ChatRequest):
         return {"text": text, "ai": True}
     except Exception:
         return {"text": random.choice(CAT_FALLBACK), "ai": False}
-
-
-# ---------------- postcards ----------------
-CAPTION_SYSTEM = ("You write one-line captions for postcards from Crescendo Island, five cozy "
-                  "floating islands where the music changes as you travel. Warm, a little "
-                  "poetic, max 20 words, no hashtags, no emojis.")
-
-
-@app.post("/api/postcard")
-async def postcard(image: UploadFile = File(...), island: str = Form(""), track: str = Form("")):
-    name = CFG["islands"].get(island, {}).get("name", island or "Crescendo Island")
-    try:
-        caption = clean(ask(f"Postcard from the {name} on Crescendo Island. The music playing "
-                            f"is \"{track}\". Write the caption.", system=CAPTION_SYSTEM), 160)
-    except Exception:
-        caption = f"Greetings from the {name} on Crescendo Island, where \"{track}\" is playing."
-    data = await image.read()
-    os.makedirs(path("postcards"), exist_ok=True)
-    safe = "".join(c for c in island if c.isalnum()) or "island"
-    from datetime import datetime
-    file = path("postcards", f"{datetime.now():%Y%m%d_%H%M%S}_{safe}.png")
-    with open(file, "wb") as f:
-        f.write(data)
-    url = os.environ.get("N8N_POSTCARD_URL", "")
-    if not url:
-        return {"caption": caption, "sent": False,
-                "message": "Saved on the laptop (add N8N_POSTCARD_URL to .env to email it)"}
-    try:
-        r = requests.post(url, data={"caption": caption, "place": name, "track": track},
-                          files={"postcard": (os.path.basename(file), data, "image/png")}, timeout=30)
-        r.raise_for_status()
-        return {"caption": caption, "sent": True, "message": "Postcard sent!"}
-    except Exception as e:
-        return {"caption": caption, "sent": False, "message": f"Saved, but sending failed ({type(e).__name__})"}
 
 
 @app.get("/api/health")

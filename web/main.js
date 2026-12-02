@@ -229,10 +229,6 @@ canvas.addEventListener('pointermove', e => {
   canvas.style.cursor = pick(e) ? 'pointer' : 'grab';
 });
 
-function postcard() {
-  renderer.render(scene, camera);                // draw now, so the picture isn't empty
-  ui.sendPostcard(canvas, ISLANDS[current], info[ISLANDS[current].id]);
-}
 function overview() { ui.hideCard(); flyTo(OVERVIEW); }
 // Background music off/on. Your keytar notes and the timer chime still play.
 function mute() {
@@ -315,7 +311,6 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') surprise();
   else if (e.key === 't' || e.key === 'T') timer.toggle();
   else if (e.key === 'Escape') overview();
-  else if (e.key === 'p' || e.key === 'P') postcard();
   else if (e.key === 'n' || e.key === 'N') toggleNight();
   else if (e.key === 'm' || e.key === 'M') mute();
   else if (e.key === 'c' || e.key === 'C') { e.preventDefault(); ui.openChat(); }
@@ -325,7 +320,6 @@ document.getElementById('btn-overview').onclick = overview;
 document.getElementById('btn-night').onclick = toggleNight;
 document.getElementById('btn-mute').onclick = mute;
 document.getElementById('btn-dj').onclick = () => ui.askDJ(ISLANDS[current], info[ISLANDS[current].id]);
-document.getElementById('btn-postcard').onclick = postcard;
 document.querySelector('#card .close').onclick = ui.hideCard;
 ui.makeLabels(ISLANDS, i => started && travelTo(i));
 ui.setupChat(() => ISLANDS[current].id);

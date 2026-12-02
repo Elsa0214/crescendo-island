@@ -75,12 +75,7 @@ def test_server_endpoints():
     assert "Crescendo FM" in c.post("/api/dj", json={"island": "beach"}).json()["text"]
     assert c.post("/api/chat", json={"message": "hi", "history": []}).json()["text"]
     assert c.get("/").status_code == 200 and "Crescendo Island" in c.get("/").text
-    os.environ.pop("N8N_POSTCARD_URL", None)
-    r = c.post("/api/postcard", files={"image": ("p.png", b"\x89PNG test", "image/png")},
-               data={"island": "testisland", "track": "x"}).json()
-    assert r["sent"] is False and r["caption"]
-    os.remove(max((os.path.join(ROOT, "postcards", f) for f in os.listdir(os.path.join(ROOT, "postcards"))
-                   if "testisland" in f), key=os.path.getmtime))
+    assert c.get("/timer.js").status_code == 200
 
 
 def test_builder_page():
